@@ -1,0 +1,15 @@
+/build*/
+/out/
+/.cache/
+CMakeUserPresets.json
+compile_commands.json
+*.sqlite
+*.sqlite-*
+.DS_Store
+*.part
+__pycache__/
+.env
+.env.*
+/munich.jpg
+/scenes.csv
+/.cmr-??????

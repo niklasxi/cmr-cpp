@@ -1,0 +1,35 @@
+name: Build and test
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libcurl4-openssl-dev libsqlite3-dev
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Compile
+        run: cmake --build build --parallel 3
+      - name: Run offline tests
+        run: ctest --test-dir build --output-on-failure
+      - name: Check the installed CMake package
+        run: |
+          cmake --install build --prefix "$PWD/build/install"
+          cmake -S examples -B build/consumer -DCMAKE_PREFIX_PATH="$PWD/build/install"
+          cmake --build build/consumer --parallel 3
+          ./build/install/bin/cmr --version
