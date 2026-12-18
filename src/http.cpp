@@ -90,8 +90,8 @@ std::optional<std::chrono::milliseconds> retryDelay(unsigned attempt, unsigned r
     switch (status) {
     case 0: // Transient network failure.
     case 408: case 429: case 500: case 502: case 503: case 504:
-        return retryAfter > 0 ? std::chrono::milliseconds(retryAfter * 1000)
-                              : 300ms * (1LL << attempt);
+        if (retryAfter > 0) return std::chrono::milliseconds(retryAfter * 1000);
+        return 300ms * (1 << attempt);
     default:
         return std::nullopt;
     }
